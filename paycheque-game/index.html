@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://richabbott.com/paycheque-game/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>The Paycheque Game — Same paycheque. Different choices.</title>
+<meta name="description" content="A free teaching game: live through twelve paycheques and see what different choices do to the same money.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Wealth Code colours ---------- */
+  :root {
+    --green-deep: #0e3b2c;
+    --green: #15523d;
+    --green-soft: #1f6a50;
+    --gold: #d4a937;
+    --gold-light: #f0cf6e;
+    --cream: #f7f1e1;
+    --cream-dark: #ece2c6;
+    --ink: #1b2620;
+    --rust: #e2896a;
+    --radius: 14px;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--green-deep);
+    color: var(--cream);
+    font-family: var(--sans);
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.2; }
+  h2 { font-size: 28px; margin: 0 0 12px; color: var(--gold-light); }
+  h3 { font-size: 22px; margin: 22px 0 10px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--gold-light); }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+
+  /* ---------- Buttons: big, full width, easy to hit ---------- */
+  .btn {
+    display: block; width: 100%;
+    min-height: 56px; margin: 10px 0; padding: 12px 18px;
+    font: 700 20px/1.25 var(--sans);
+    text-align: left;
+    color: var(--ink); background: var(--cream);
+    border: 3px solid var(--gold); border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .btn:hover { background: #fffaf0; }
+  .btn .sub { display: block; font-weight: 400; font-size: 17px; color: #3d4a42; margin-top: 2px; }
+  .btn.primary { background: var(--gold); color: var(--ink); text-align: center; border-color: var(--gold); }
+  .btn.primary:hover { background: var(--gold-light); }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; }
+  .btn-row { display: grid; grid-template-columns: 1fr; gap: 0; }
+  @media (min-width: 520px) { .btn-row.four { grid-template-columns: 1fr 1fr; column-gap: 12px; } .btn-row.four .btn { text-align: center; } }
+
+  /* ---------- Title screen ---------- */
+  .title-screen { text-align: center; padding: 40px 0 20px; }
+  .title-screen h1 {
+    font-size: clamp(36px, 10vw, 56px); font-weight: 800;
+    color: var(--gold); letter-spacing: 1px; margin: 10px 0 8px;
+  }
+  .tagline { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--cream); margin-bottom: 26px; }
+  .rule { width: 90px; height: 3px; background: var(--gold); margin: 0 auto 26px; border: 0; }
+
+  /* ---------- Cream panels ---------- */
+  .panel {
+    background: var(--cream); color: var(--ink);
+    border-radius: var(--radius); border-top: 6px solid var(--gold);
+    padding: 20px 18px; margin: 18px 0; text-align: left;
+    scroll-margin-top: 150px;
+  }
+  .panel h2 { color: var(--green); }
+  .panel h3 { color: var(--green); }
+  .panel .note { font-size: 18px; color: #3d4a42; }
+  .panel ul { padding-left: 22px; margin: 0 0 12px; }
+  .panel li { margin-bottom: 6px; }
+
+  /* Ledger table (money in / out) */
+  .ledger { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 19px; }
+  .ledger td { padding: 7px 0; border-bottom: 1px solid var(--cream-dark); vertical-align: top; }
+  .ledger td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; font-weight: 600; }
+  .ledger tr.total td { border-top: 3px solid var(--green); border-bottom: 0; font-weight: 700; font-size: 21px; }
+  .ledger .label-sub { display: block; font-size: 16px; color: #56625a; font-weight: 400; }
+
+  .notice { background: #fff6d8; border-left: 6px solid var(--gold); padding: 10px 14px; border-radius: 8px; margin: 0 0 12px; }
+  .done { background: var(--green); color: var(--cream); border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-weight: 600; }
+  .result-lines { margin: 10px 0 0; padding: 0; list-style: none; }
+  .result-lines li { padding: 8px 0 8px 30px; position: relative; border-bottom: 1px solid var(--cream-dark); }
+  .result-lines li::before { content: "•"; position: absolute; left: 10px; color: var(--gold); font-weight: 700; }
+  .result-lines li.interest { font-weight: 700; color: #8a3418; }
+  .event-card h2 { font-size: 30px; }
+  .event-label { text-transform: uppercase; letter-spacing: 2px; font-size: 15px; font-weight: 700; color: #7a6320; margin-bottom: 4px; }
+  .standings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .standings div { background: var(--cream-dark); border-radius: 10px; padding: 10px 12px; }
+  .standings strong { display: block; font-size: 22px; }
+  .standings span { font-size: 16px; color: #3d4a42; }
+
+  /* ---------- Meters (always visible during play) ---------- */
+  .meters {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--green-deep); border-bottom: 3px solid var(--gold);
+    padding: 10px 0 12px;
+  }
+  .meters .month-label { font-family: var(--serif); color: var(--gold-light); font-size: 19px; margin-bottom: 6px; }
+  .meter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .meter .m-name { font-size: 16px; color: var(--cream-dark); }
+  .meter .m-value { font-size: 24px; font-weight: 700; color: var(--cream); line-height: 1.1; }
+  .bar { position: relative; height: 12px; background: #2b5c49; border-radius: 6px; margin-top: 6px; overflow: hidden; }
+  .bar .fill { position: absolute; top: 0; bottom: 0; background: var(--gold); border-radius: 6px; transition: all .4s; }
+  .bar .fill.neg { background: var(--rust); }
+  .bar .zero { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--cream); }
+
+  /* ---------- End screen ---------- */
+  .compare { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .compare th, .compare td { padding: 9px 6px; border-bottom: 1px solid var(--cream-dark); text-align: right; }
+  .compare th:first-child, .compare td:first-child { text-align: left; }
+  .compare thead th { font-family: var(--serif); font-size: 21px; color: var(--green); border-bottom: 3px solid var(--gold); }
+  .big-headline { font-family: var(--serif); font-size: 30px; color: var(--gold-light); text-align: center; margin: 30px 0 6px; }
+  .lessons { counter-reset: l; list-style: none; padding: 0; margin: 0; }
+  .lessons li { counter-increment: l; position: relative; padding: 12px 0 12px 48px; border-bottom: 1px solid var(--cream-dark); font-size: 20px; }
+  .lessons li::before { content: counter(l); position: absolute; left: 0; top: 10px; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: var(--gold-light); font: 700 19px/34px var(--serif); text-align: center; }
+  label.field-label { display: block; font-weight: 700; margin: 10px 0 6px; }
+
+  .placeholder-flag { border: 3px dashed #b0412a; color: #8a3418; background: #fff0ea; padding: 10px 12px; border-radius: 10px; font-size: 17px; margin-top: 10px; }
+  .books { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 8px; }
+  @media (min-width: 560px) { .books { grid-template-columns: repeat(3, 1fr); } }
+  .book { text-align: center; }
+  .book .cover {
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 2 / 3; max-width: 170px; margin: 0 auto 8px;
+    background: var(--green); color: var(--gold-light); border: 3px solid var(--gold); border-radius: 6px;
+    font: 700 18px/1.25 var(--serif); padding: 10px; overflow: hidden;
+  }
+  .book .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .book a.book-link { display: inline-block; font-weight: 700; color: var(--green); padding: 6px 0; min-height: 44px; }
+  .disclosure { font-size: 16px; color: #3d4a42; margin-top: 2px; }
+  .status { font-weight: 700; color: var(--green); min-height: 1.5em; margin-top: 6px; }
+
+  footer { text-align: center; font-size: 16px; color: var(--cream-dark); padding: 30px 16px 40px; }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- Meters: net worth and peace of mind. Shown during the year. -->
+<div class="meters hidden" id="meters" aria-label="Your standing">
+  <div class="wrap">
+    <div class="month-label" id="month-label">Month 1 of 12</div>
+    <div class="meter-grid">
+      <div class="meter">
+        <div class="m-name">Net worth</div>
+        <div class="m-value" id="nw-value">$0</div>
+        <div class="bar" aria-hidden="true"><div class="fill" id="nw-fill"></div><div class="zero"></div></div>
+      </div>
+      <div class="meter">
+        <div class="m-name">Peace of mind</div>
+        <div class="m-value" id="peace-value">50 / 100</div>
+        <div class="bar" aria-hidden="true"><div class="fill" id="peace-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="app"></main>
+
+<footer>A teaching game, for education and entertainment — not financial advice.<br><a href="../index.html">&larr; Back to richabbott.com</a></footer>
+
+<script>
+/* =====================================================================
+   THE PAYCHEQUE GAME
+   "Same paycheque. Different choices."
+
+   This whole game lives in this one file. Nothing is saved, nothing is
+   tracked. The game sends nothing anywhere. The "Send me the guide"
+   button simply opens Rich's Systeme.io sign-up page in a new tab.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. SETTINGS RICH CAN CHANGE
+   ===================================================================== */
+
+// The page where people sign up for the free guide.
+// The "Send me the guide" button opens this page in a new tab, and the
+// Systeme.io form on that page collects the email. To change it, paste a new
+// address between the quote marks. If it is left empty, a red
+// "not connected yet" note shows instead.
+const GUIDE_FORM_URL = "https://richabbott.com/guide";
+
+// PASTE HERE: the three books. For each one:
+//   title — the book's title as it should appear
+//   url   — the Amazon link (paste it between the quote marks)
+//   cover — optional: a web address of the cover picture (leave "" to show the title instead)
+// Under every Amazon link the game automatically shows:
+// "As an Amazon Associate I earn from qualifying purchases."
+const BOOK_LINKS = [
+  { title: "The Wealthy Janitor",    url: "https://www.amazon.com/dp/B0GCY27XGF?tag=wealthcode0d-20", cover: "" },
+  { title: "Your Million Dollar Why",url: "https://www.amazon.com/dp/B0GCGT73FP?tag=wealthcode0d-20", cover: "" },
+  { title: "The Millionaire Mindset",url: "https://www.amazon.com/dp/B0GCGRWDPL?tag=wealthcode0d-20", cover: "" },
+];
+
+// The starting position. Every player starts here. The neighbour starts here too.
+const START = {
+  pay: 3200,               // take-home pay each month
+  bills: 2350,             // fixed bills each month (rent, utilities, groceries, fuel, insurance)
+  savings: 300,            // money in savings on day one
+  card: 1800,              // credit card balance on day one
+  cardAPR: 0.1999,         // 19.99% a year, charged one twelfth at a time each month
+  savingsMonthlyRate: 0.003, // savings earn 0.3% each month
+  minPaymentPercent: 0.03, // card minimum payment: 3% of the balance...
+  minPaymentFloor: 25,     // ...or $25, whichever is bigger
+  peace: 50,               // peace of mind starts at 50 out of 100
+};
+
+// The four buttons for "how much goes to savings first?" and "extra on the card?"
+const SAVINGS_FIRST_OPTIONS = [0, 50, 100, 200];
+const CARD_EXTRA_OPTIONS = [0, 50, 100, 200];
+
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WINTER_MONTHS = [11, 12]; // November and December are the "winter months" inside this one-year game
+
+
+/* =====================================================================
+   2. SMALL HELPERS (money formatting and rounding)
+   ===================================================================== */
+
+// Keep money to whole cents so the maths never drifts.
+function cents(n) { return Math.round(n * 100) / 100; }
+
+// $1,234 or −$1,234
+function money(n) {
+  const r = Math.round(n);
+  return (r < 0 ? "−" : "") + "$" + Math.abs(r).toLocaleString("en-US");
+}
+// +$120 or −$120
+function signedMoney(n) {
+  const r = Math.round(n);
+  return (r < 0 ? "−" : "+") + "$" + Math.abs(r).toLocaleString("en-US");
+}
+// $0.90 for small amounts, $27 for bigger ones
+function smallMoney(n) {
+  return n < 10 ? "$" + n.toFixed(2) : money(n);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+
+/* =====================================================================
+   3. A PERSON'S MONEY
+   The player and "the neighbour" are both stored the same way.
+   ===================================================================== */
+
+function makePerson(isNeighbour) {
+  return {
+    isNeighbour,
+    savings: START.savings,
+    card: START.card,
+    peace: START.peace,
+    raise: 0,              // extra pay per month from the raise
+    autoSave: 0,           // automatic monthly savings (from "keep half, save half")
+    overtimeLeft: 0,       // how many more paycheques include overtime
+    courseBonus: 0,        // extra pay per month if the course paid off
+    courseBonusFrom: 99,   // the month that course bonus starts
+    extraBills: 0,         // bills that went up (e.g. groceries)
+    ghosts: [],            // forgotten subscriptions: { name, amount }
+    pending: [],           // things that happen in a later month
+    interestPaid: 0,       // total card interest charged this year
+    savingsEarned: 0,      // total savings interest earned this year
+    ghostPaid: 0,          // total paid to forgotten subscriptions
+    savingsFirstMonths: 0, // months the player paid themselves first
+    savingsPeak: START.savings,
+    monthStart: { savings: START.savings, card: START.card },
+    flags: {
+      gave: false, raiseSpent: false, hadGhosts: false,
+      cushion: [],         // emergencies the savings fully covered ("truck", "roof")
+      limitAccepted: false, limitWarned: false,
+    },
+  };
+}
+
+function netWorth(p) { return p.savings - p.card; }
+function ghostTotal(p) { return p.ghosts.reduce((sum, g) => sum + g.amount, 0); }
+function changePeace(p, amount) { p.peace = Math.max(0, Math.min(100, p.peace + amount)); }
+function notePeak(p) { p.savingsPeak = Math.max(p.savingsPeak, p.savings); }
+
+// The card minimum payment: 3% of what is owed, or $25, whichever is bigger.
+// (Never more than the balance itself.)
+function computeMinimum(balance) {
+  if (balance <= 0) return 0;
+  return cents(Math.min(balance, Math.max(balance * START.minPaymentPercent, START.minPaymentFloor)));
+}
+
+// Pay a one-off cost.
+//   way = "savings": use savings first; anything savings can't cover goes on the card.
+//   way = "card":    put it all on the card.
+// The neighbour never touches savings — everything goes on the card.
+function spend(p, amount, way) {
+  let fromSavings = 0;
+  if (way === "savings" && !p.isNeighbour) fromSavings = Math.min(p.savings, amount);
+  const onCard = cents(amount - fromSavings);
+  p.savings = cents(p.savings - fromSavings);
+  p.card = cents(p.card + onCard);
+  return { fromSavings, onCard };
+}
+function spendLine(amount, r) {
+  if (r.onCard === 0) return `${money(amount)} came out of savings.`;
+  if (r.fromSavings === 0) return `${money(amount)} went on the card.`;
+  return `${money(r.fromSavings)} came out of savings and ${money(r.onCard)} went on the card.`;
+}
+
+// Pay money toward the card. If the card is cleared, the rest goes to savings.
+function payCard(p, amount) {
+  const toCard = Math.min(p.card, amount);
+  p.card = cents(p.card - toCard);
+  const rest = cents(amount - toCard);
+  p.savings = cents(p.savings + rest);
+  notePeak(p);
+  return { toCard, rest };
+}
+function payCardLine(r) {
+  let s = `${money(r.toCard)} came off the card.`;
+  if (r.rest > 0) s += ` The card is clear, so the other ${money(r.rest)} went to savings.`;
+  return s;
+}
+
+// Roll a number from 1 to n, openly.
+function roll(n) { return 1 + Math.floor(Math.random() * n); }
+
+
+/* =====================================================================
+   4. THE EVENT DECK
+   Each event has:
+     title, text            — what the card says
+     months                 — which months it is allowed to land in (to keep the story sensible)
+     flex                   — true if it can sit in month 10 (month 10 may become the ghost hunt)
+     choices                — the buttons; each has a label, a short detail line, and what it does
+     auto                   — for events with no choice
+     neighbour              — which choice the neighbour always makes (the "spend it" path)
+   Every "apply" works on a person p (player or neighbour) and returns
+   the lines of text the player sees afterwards.
+   ===================================================================== */
+
+const ANY_MONTH = [1,2,3,4,5,6,7,8,9,10,11,12];
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+// Shared "pay from savings" button for emergencies (truck, roof, tires).
+function savingsChoice(amount, cushionKey, peaceIfCovered, extraLine) {
+  return {
+    label: p => p.savings >= amount ? "Pay from savings" : "Pay from savings, rest on the card",
+    detail: p => p.savings >= amount
+      ? `${money(amount)} from your ${money(p.savings)} cushion`
+      : `You have ${money(p.savings)} saved; ${money(amount - p.savings)} would go on the card`,
+    disabled: p => p.savings <= 0,
+    apply: p => {
+      const r = spend(p, amount, "savings");
+      const lines = [spendLine(amount, r)];
+      if (r.onCard === 0) {
+        changePeace(p, peaceIfCovered);
+        if (cushionKey) p.flags.cushion.push(cushionKey);
+        if (extraLine) lines.push(extraLine);
+      }
+      return lines;
+    },
+  };
+}
+
+const EVENTS = [
+  { id: 1, key: "truck", title: "The truck won't start.", text: "Repair is $600.", months: ANY_MONTH, flex: true,
+    choices: [
+      savingsChoice(600, "truck", 4),
+      { label: "Put it on the card", detail: () => "Card balance goes up $600",
+        apply: p => { spend(p, 600, "card"); changePeace(p, -6); return ["$600 went on the card."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 2, key: "gym", title: "A hopeful January.", text: "A gym-and-apps bundle, $45 a month. It renews automatically.", months: [1], flex: false,
+    choices: [
+      { label: "Skip it", detail: () => "Nothing changes",
+        apply: () => ["You let it pass. Nothing changes."] },
+      { label: "Sign up", detail: () => "$45 a month, from next month",
+        apply: p => { p.ghosts.push({ name: "Gym-and-apps bundle", amount: 45 }); p.flags.hadGhosts = true;
+                      return ["You're signed up. $45 a month, from next month."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 3, key: "overtime", title: "Overtime offered.", text: "One Saturday a month, for the next three months.", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "Take it", detail: () => "+$180 on each of your next three paycheques",
+        apply: p => { p.overtimeLeft = 3; changePeace(p, -3); return ["+$180 on each of the next three paycheques. You'll be tired."]; } },
+      { label: "Rest", detail: () => "Keep your Saturdays",
+        apply: p => { changePeace(p, 3); return ["You keep your Saturdays."]; } },
+    ],
+    neighbour: 0 },
+
+  { id: 4, key: "boots", title: "The sale ends today.", text: "Boots you want, $140. “40% off.”", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "Buy them", detail: () => "$140",
+        apply: p => { const r = spend(p, 140, "savings"); changePeace(p, 2); return ["New boots. " + spendLine(140, r)]; } },
+      { label: "Sleep on it", detail: () => "Decide tomorrow",
+        apply: () => ["Most urges don't survive the night."] },
+    ],
+    neighbour: 0 },
+
+  { id: 5, key: "sister", title: "Your sister's car broke down.", text: "She asks to borrow $200.", months: range(1, 10), flex: false,
+    choices: [
+      { label: "Give it, no loan", detail: () => "$200, a gift",
+        apply: p => { const r = spend(p, 200, "savings"); changePeace(p, 6); p.flags.gave = true;
+                      return ["You gave it freely. " + spendLine(200, r)]; } },
+      { label: "Lend it", detail: () => "$200, paid back in November",
+        apply: p => { const r = spend(p, 200, "savings"); changePeace(p, 2); p.flags.gave = true;
+                      p.pending.push({ month: 11, type: "sisterRepay" });
+                      return ["You lent it. " + spendLine(200, r) + " She'll pay it back in November."]; } },
+      { label: "Can't right now", detail: () => "Nothing spent",
+        apply: p => { changePeace(p, -2); return ["You told her you couldn't this month. It sat heavy for a while."]; } },
+    ],
+    neighbour: 2 },
+
+  { id: 6, key: "raise", title: "A small raise.", text: "+$150 a month from now on, starting next paycheque.", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "Keep half, save half", detail: () => "$75 a month saved automatically",
+        apply: p => { p.raise += 150; p.autoSave += 75; changePeace(p, 3);
+                      return ["From next month, $75 of the raise goes straight to savings. The other $75 is yours to enjoy."]; } },
+      { label: "Enjoy it all", detail: () => "All $150 goes to everyday life",
+        apply: p => { p.raise += 150; p.flags.raiseSpent = true; return ["The extra $150 will flow into everyday life."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 7, key: "roof", title: "The roof leaks.", text: "$900 to fix it properly.", months: ANY_MONTH, flex: true,
+    choices: [
+      savingsChoice(900, "roof", 5, "This is what the cushion is for."),
+      { label: "Put it on the card", detail: () => "Card balance goes up $900",
+        apply: p => { spend(p, 900, "card"); changePeace(p, -6); return ["$900 went on the card."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 8, key: "refund", title: "Tax refund.", text: "+$700 lands in your account.", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "All to the card",
+        detail: p => {
+          const toCard = Math.min(700, p.card);
+          const monthsLeft = 12 - game.month + 1; // this month's interest is charged at month end
+          const saved = toCard * (START.cardAPR / 12) * monthsLeft;
+          return toCard > 0 ? `Saves about ${money(saved)} in card interest between now and December` : "Your card is already clear";
+        },
+        apply: p => [payCardLine(payCard(p, 700))] },
+      { label: "All to savings", detail: () => "+$700 to your cushion",
+        apply: p => { p.savings = cents(p.savings + 700); notePeak(p); return ["$700 went into savings."]; } },
+      { label: "Half and half", detail: () => "$350 to the card, $350 to savings",
+        apply: p => { const r = payCard(p, 350); p.savings = cents(p.savings + 350); notePeak(p);
+                      return [payCardLine(r), "$350 went into savings."]; } },
+      { label: "A treat for the family", detail: () => "Nothing kept",
+        apply: p => { changePeace(p, 5); return ["A good day out. Nothing kept, but a good memory."]; } },
+    ],
+    neighbour: 3 },
+
+  { id: 9, key: "phone", title: "The phone plan “deal”.", text: "A new phone: $0 today, then $35 a month.", months: range(1, 9), flex: false,
+    choices: [
+      { label: "Keep the old phone", detail: () => "It still works",
+        apply: () => ["The old phone still makes calls."] },
+      { label: "Upgrade", detail: () => "$0 today, $35 a month from next month",
+        apply: p => { p.ghosts.push({ name: "Phone plan upgrade", amount: 35 }); p.flags.hadGhosts = true; changePeace(p, 1);
+                      return ["Shiny new phone. $35 a month, starting next month."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 10, key: "course", title: "A course that could raise your pay.", text: "It costs $300. It might lead to a pay bump — or it might not.", months: range(1, 9), flex: false,
+    choices: [
+      { label: "Take it", detail: () => "$300. A coin flip decides if it pays off (+$100 a month from October)",
+        apply: p => {
+          const r = spend(p, 300, "savings");
+          const lines = [spendLine(300, r)];
+          const flip = roll(2); // 1 = heads, 2 = tails
+          if (flip === 1) {
+            p.courseBonus = 100; p.courseBonusFrom = 10;
+            lines.push("The game flips a coin for you, openly: HEADS. It paid off — +$100 a month from October.");
+          } else {
+            lines.push("The game flips a coin for you, openly: TAILS. No pay bump this time. You still know more than you did.");
+          }
+          return lines;
+        } },
+      { label: "Not now", detail: () => "Nothing spent",
+        apply: () => ["Maybe another year."] },
+    ],
+    neighbour: 1 },
+
+  // Event 11, the ghost hunt, is not shuffled in. It replaces month 10 if a ghost charge is running.
+  { id: 11, key: "ghosts", title: "The ghost hunt.", text: "Your statement shows charges for a life you're not living anymore.", months: [10], flex: false,
+    choices: [
+      { label: "Spend 20 minutes cancelling",
+        detail: p => p.ghosts.map(g => `${g.name}: $${g.amount}/month`).join(" · "),
+        apply: p => { const t = ghostTotal(p); p.ghosts = []; changePeace(p, 4);
+                      return [`Cancelled. From next month, ${money(t)} a month stays with you.`]; } },
+      { label: "Leave it", detail: () => "It's only a few dollars",
+        apply: () => ["The charges carry on, quietly."] },
+    ],
+    neighbour: 1 },
+
+  { id: 12, key: "groceries", title: "Groceries jump.", text: "Your fixed bills go up $80 a month for the rest of the year, starting next month.", months: ANY_MONTH, flex: true,
+    auto: p => { p.extraBills += 80; return ["Prices don't ask permission. Margin is what absorbs them."]; } },
+
+  { id: 13, key: "fence", title: "A neighbour's fence blew down.", text: "It's a shared fence. Your half is $250.", months: range(1, 11), flex: false,
+    choices: [
+      { label: "Pay it and help him fix it", detail: () => "$250 and a Saturday",
+        apply: p => { const r = spend(p, 250, "savings"); changePeace(p, 5); p.flags.gave = true;
+                      return [spendLine(250, r) + " You spent the afternoon together. He brought coffee."]; } },
+      { label: "Pay, no help", detail: () => "$250",
+        apply: p => { const r = spend(p, 250, "savings"); changePeace(p, 1); return [spendLine(250, r)]; } },
+      { label: "Put it off", detail: () => "Deal with it later",
+        apply: p => { changePeace(p, -3); p.pending.push({ month: game.month + 1, type: "fence" });
+                      return ["You put it off. It will come back next month."]; } },
+    ],
+    neighbour: 2 },
+
+  { id: 14, key: "found", title: "Found money.", text: "You sell unused tools from the garage: +$260.", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "Save it", detail: () => "+$260 to savings",
+        apply: p => { p.savings = cents(p.savings + 260); notePeak(p); return ["$260 went into savings."]; } },
+      { label: "Pay the card", detail: () => "$260 off the card",
+        apply: p => [payCardLine(payCard(p, 260))] },
+      { label: "Spend it celebrating", detail: () => "Nothing kept",
+        apply: p => { changePeace(p, 3); return ["A good night out. Nothing kept."]; } },
+    ],
+    neighbour: 2 },
+
+  { id: 15, key: "limit", title: "The card offers a higher limit.", text: "“You've been pre-approved!”", months: ANY_MONTH, flex: true,
+    choices: [
+      { label: "No thanks", detail: () => "Keep the limit you have",
+        apply: p => { changePeace(p, 2); return ["You said no. It felt good to say no."]; } },
+      { label: "Accept", detail: () => "Nothing changes today",
+        apply: p => { p.flags.limitAccepted = true; return ["The limit went up. Nothing changes today."]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 16, key: "quiet", title: "A quiet month.", text: "No surprises this month.", months: ANY_MONTH, flex: true,
+    auto: () => ["Nothing happened. The plan worked anyway."] },
+
+  { id: 17, key: "tires", title: "Winter tires, before the snow.", text: "$480 for a set.", months: range(9, 11), flex: false,
+    choices: [
+      savingsChoice(480, null, 3),
+      { label: "Put them on the card", detail: () => "Card balance goes up $480",
+        apply: p => { spend(p, 480, "card"); return ["$480 went on the card."]; } },
+      { label: "Risk it", detail: () => "No tires. A 3-in-10 chance of a $750 tow-and-damage bill this winter",
+        apply: p => { const m = WINTER_MONTHS.find(w => w > game.month);
+                      p.pending.push({ month: m, type: "tireRoll" });
+                      return [`No new tires. The game will roll openly in ${MONTH_NAMES[m - 1]}, when the snow comes.`]; } },
+    ],
+    neighbour: 1 },
+
+  { id: 18, key: "bonus", title: "The year-end bonus pool at work.",
+    text: "Your company rewards staff who keep a cushion: if your savings reached $1,500 at any point this year, you get $400. Everyone else gets $100.",
+    months: [12], flex: false,
+    auto: p => {
+      const amount = p.savingsPeak >= 1500 ? 400 : 100;
+      if (p.isNeighbour) return []; // the neighbour spends it
+      p.savings = cents(p.savings + amount); notePeak(p);
+      return amount === 400
+        ? ["Your savings passed $1,500 this year. The company adds $400 — it lands in savings."]
+        : ["Your savings never reached $1,500, so the bonus is $100. It lands in savings."];
+    } },
+];
+
+const GHOST_HUNT = EVENTS.find(e => e.key === "ghosts");
+
+
+/* =====================================================================
+   5. THE GAME
+   ===================================================================== */
+
+let game = null;   // everything about the current year
+let player = null;
+let neighbour = null;
+
+// Draw 12 events (the ghost hunt is kept aside), then place them in months
+// so each one lands somewhere sensible (e.g. "A hopeful January" in January,
+// winter tires in autumn, the year-end bonus in December).
+function drawEvents() {
+  const deck = EVENTS.filter(e => e.key !== "ghosts");
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const drawn = shuffle(deck).slice(0, 12);
+    const placed = placeEvents(drawn);
+    if (placed) return placed;
+  }
+  // Fallback that always works: quiet-ish order with no constraints broken.
+  return placeEvents(deck.filter(e => e.flex).concat(deck.filter(e => !e.flex)).slice(0, 12)) ;
+}
+function allowedMonths(ev) {
+  return ev.months.filter(m => m !== 10 || ev.flex); // month 10 may become the ghost hunt
+}
+function placeEvents(cards) {
+  const order = shuffle(cards).sort((a, b) => allowedMonths(a).length - allowedMonths(b).length);
+  const slots = new Array(12).fill(null);
+  function tryPlace(i) {
+    if (i === order.length) return true;
+    for (const m of shuffle(allowedMonths(order[i]))) {
+      if (!slots[m - 1]) {
+        slots[m - 1] = order[i];
+        if (tryPlace(i + 1)) return true;
+        slots[m - 1] = null;
+      }
+    }
+    return false;
+  }
+  return tryPlace(0) ? slots : null;
+}
+
+function newGame() {
+  player = makePerson(false);
+  neighbour = makePerson(true);
+  game = {
+    month: 0,
+    schedule: drawEvents(),
+    shownEvents: [],      // the events actually shown, in order (the neighbour gets the same ones)
+    aprExplained: false,
+    current: null,        // this month's working numbers
+  };
+  startMonth();
+}
+
+// ---- Beat 1: payday --------------------------------------------------
+
+// Things that were set up in an earlier month and land now.
+function handlePending(p, month) {
+  const lines = [];
+  const due = p.pending.filter(x => x.month === month);
+  p.pending = p.pending.filter(x => x.month !== month);
+  for (const item of due) {
+    if (item.type === "fence") {
+      const r = spend(p, 320, "savings");
+      lines.push("The fence you put off: the bill is $320 now, not $250. " + spendLine(320, r));
+    }
+    if (item.type === "sisterRepay") {
+      p.savings = cents(p.savings + 200); notePeak(p);
+      lines.push("Your sister paid back the $200. It went straight into savings.");
+    }
+    if (item.type === "tireRoll") {
+      const n = roll(10);
+      if (n <= 3) {
+        const r = spend(p, 750, "savings"); changePeace(p, -6);
+        lines.push(`The snow came. The game rolls 1 to 10, openly: ${n}. (1, 2 or 3 means trouble.) A slide into the ditch — $750 for the tow and the damage. ${spendLine(750, r)}`);
+      } else {
+        lines.push(`The snow came. The game rolls 1 to 10, openly: ${n}. (1, 2 or 3 would have meant a $750 tow.) No trouble this time.`);
+      }
+    }
+  }
+  return lines;
+}
+
+// Pay in, bills out, card minimum out. Returns what is left to direct.
+function payday(p, month) {
+  p.monthStart = { savings: p.savings, card: p.card };
+  const notices = handlePending(p, month);
+  const ledger = [];
+  let pay = START.pay;
+  ledger.push({ label: "Pay in", amount: START.pay });
+  if (p.raise) { pay += p.raise; ledger.push({ label: "Your raise", amount: p.raise }); }
+  if (p.overtimeLeft > 0) { pay += 180; p.overtimeLeft--; ledger.push({ label: "Overtime", amount: 180 }); }
+  if (p.courseBonus && month >= p.courseBonusFrom) { pay += p.courseBonus; ledger.push({ label: "Pay bump from the course", amount: p.courseBonus }); }
+
+  // Forgotten subscriptions are folded silently into the bills total.
+  const bills = START.bills + p.extraBills + ghostTotal(p);
+  p.ghostPaid += ghostTotal(p);
+  ledger.push({ label: "Bills out", sub: "rent, utilities, groceries, fuel, insurance", amount: -bills });
+
+  const minimum = computeMinimum(p.card);
+  p.card = cents(p.card - minimum);
+  ledger.push({ label: "Card minimum payment", sub: "3% of what you owe, or $25 — whichever is bigger", amount: -minimum });
+
+  const left = cents(pay - bills - minimum);
+  return { notices, ledger, left };
+}
+
+function startMonth() {
+  game.month += 1;
+  const m = game.month;
+  const mine = payday(player, m);
+  const theirs = payday(neighbour, m);
+  game.current = { mine, theirs, savingsFirst: null, cardExtra: null, event: null, results: null };
+  renderMonth();
+}
+
+// The player's first move: savings before anything else.
+function chooseSavings(amount) {
+  const c = game.current;
+  const total = amount + player.autoSave;
+  player.savings = cents(player.savings + total);
+  notePeak(player);
+  if (total > 0) player.savingsFirstMonths++;
+  c.savingsFirst = amount;
+  c.savingsTotal = total;
+  c.afterSavings = cents(c.mine.left - total);
+  renderMonth();
+  focusAndScroll("q-card");
+}
+
+// The player's second move: anything extra toward the card.
+function chooseCardExtra(amount) {
+  const c = game.current;
+  const r = payCard(player, amount);
+  c.cardExtra = amount;
+  c.cardExtraResult = r;
+  c.everyday = cents(c.afterSavings - amount); // whatever is left is spent on everyday life
+
+  // The neighbour: saves nothing, pays nothing extra, spends the rest.
+  c.neighbourEveryday = c.theirs.left;
+
+  c.event = drawEvent();
+  renderMonth();
+  focusAndScroll("beat-event");
+}
+
+// ---- Beat 2: the event -----------------------------------------------
+
+function drawEvent() {
+  // Month 10 becomes the ghost hunt if a forgotten subscription is still running.
+  if (game.month === 10 && player.ghosts.length > 0) return GHOST_HUNT;
+  return game.schedule[game.month - 1];
+}
+
+function resolveEvent(choiceIndex) {
+  const ev = game.current.event;
+  const peaceBefore = player.peace;
+  let lines;
+  if (ev.auto) {
+    lines = ev.auto(player);
+    ev.auto(neighbour);
+  } else {
+    lines = ev.choices[choiceIndex].apply(player);
+    game.current.choiceLabel = labelOf(ev.choices[choiceIndex], player);
+    // The neighbour meets the same event and always takes the "spend it" path.
+    ev.choices[ev.neighbour].apply(neighbour);
+  }
+  game.shownEvents.push(ev.key);
+  game.current.eventLines = lines;
+  game.current.eventPeace = player.peace - peaceBefore;
+
+  // ---- Beat 3: end of month ----
+  game.current.close = closeMonth(player);
+  closeMonth(neighbour);
+  renderMonth();
+  focusAndScroll("beat-result");
+}
+
+function labelOf(choice, p) { return typeof choice.label === "function" ? choice.label(p) : choice.label; }
+
+// ---- Beat 3: end of month --------------------------------------------
+
+// Charge interest on the card, pay interest on savings.
+function applyInterest(p) {
+  // Card: 19.99% a year means one twelfth of that each month on what is still owed.
+  const cardInterest = cents(p.card * START.cardAPR / 12);
+  p.card = cents(p.card + cardInterest);
+  p.interestPaid = cents(p.interestPaid + cardInterest);
+  // Savings: 0.3% a month on what is saved.
+  const savingsInterest = cents(p.savings * START.savingsMonthlyRate);
+  p.savings = cents(p.savings + savingsInterest);
+  p.savingsEarned = cents(p.savingsEarned + savingsInterest);
+  notePeak(p);
+  return { cardInterest, savingsInterest };
+}
+
+// Peace of mind moves with the cushion and the card.
+function settlePeace(p) {
+  const lines = [];
+  const before = p.peace;
+  if (p.savings - p.monthStart.savings >= 25) { changePeace(p, 2); lines.push("Your cushion grew. That feels steadier."); }
+  if (p.card < p.monthStart.card - 0.5)      { changePeace(p, 1); lines.push("The card is a little smaller than last month."); }
+  if (p.card > p.monthStart.card + 0.5)      { changePeace(p, -2); lines.push("The card is bigger than last month. You feel it."); }
+  if (p.savings < 100)                        { changePeace(p, -2); lines.push("The cushion is almost empty. That weighs on you."); }
+  if (p.flags.limitAccepted && !p.flags.limitWarned && p.card > 2500) {
+    p.flags.limitWarned = true; changePeace(p, -5);
+    lines.push("The card passed $2,500. The limit made it easier to drift.");
+  }
+  return { lines, change: p.peace - before };
+}
+
+function closeMonth(p) {
+  const interest = applyInterest(p);
+  const peace = settlePeace(p);
+  return { interest, peace };
+}
+
+// ---- The end ---------------------------------------------------------
+
+function finishYear() {
+  renderEnd();
+}
+
+// Pick the three lessons that best match the player's year, in priority order.
+function pickLessons(p) {
+  const lessons = [];
+  if (p.interestPaid > 200)
+    lessons.push(`Interest is a second rent. You paid ${money(p.interestPaid)} this year for things already used up.`);
+  if (p.flags.hadGhosts && p.ghosts.length > 0)
+    lessons.push(`The ghosts were small. That's the business model — ${money(p.ghostPaid)} left quietly.`);
+  if (p.savingsFirstMonths >= 8)
+    lessons.push(`You paid yourself first ${p.savingsFirstMonths} of 12 months. That's the whole secret, and it isn't one.`);
+  if (p.flags.raiseSpent)
+    lessons.push("The raise came and went and nothing changed. More money rarely changes the order — the order changes the money.");
+  if (p.flags.cushion.length) {
+    const what = { truck: "truck broke down", roof: "roof leaked" }[p.flags.cushion[0]];
+    lessons.push(`The month the ${what}, you didn't flinch. That's what savings actually buy: a quiet heart.`);
+  }
+  if (p.flags.gave)
+    lessons.push("You gave on purpose this year. It didn't make you poorer.");
+  // Two gentle extras, so a lesson with a real number from the player's year always appears.
+  if (lessons.length < 3 && p.interestPaid >= 1 && p.interestPaid <= 200)
+    lessons.push(`The card still cost ${money(p.interestPaid)} in interest this year. Every extra dollar you sent its way made that number smaller.`);
+  if (lessons.length < 3 && p.savingsFirstMonths >= 1 && p.savingsFirstMonths < 8)
+    lessons.push(`You paid yourself first ${p.savingsFirstMonths} of 12 months. Those months did the heavy lifting — make it automatic and the others follow.`);
+  // Always available:
+  lessons.push("Same paycheque as the neighbour. Different choices. Different year.");
+  return lessons.slice(0, 3);
+}
+
+
+/* =====================================================================
+   6. DRAWING THE SCREENS
+   ===================================================================== */
+
+const app = document.getElementById("app");
+
+function updateMeters() {
+  const meters = document.getElementById("meters");
+  if (!game || !player) { meters.classList.add("hidden"); return; }
+  meters.classList.remove("hidden");
+  document.getElementById("month-label").textContent = `Month ${game.month} of 12 · ${MONTH_NAMES[game.month - 1]}`;
+  const nw = netWorth(player);
+  document.getElementById("nw-value").textContent = money(nw);
+  // Net worth bar: the middle line is $0. Left (rust) is owing; right (gold) is ahead. Full bar = $5,000.
+  const fill = document.getElementById("nw-fill");
+  const share = Math.min(Math.abs(nw) / 5000, 1) * 50;
+  fill.className = "fill" + (nw < 0 ? " neg" : "");
+  fill.style.left = (nw < 0 ? 50 - share : 50) + "%";
+  fill.style.width = share + "%";
+  document.getElementById("peace-value").textContent = `${player.peace} / 100`;
+  document.getElementById("peace-fill").style.left = "0";
+  document.getElementById("peace-fill").style.width = player.peace + "%";
+}
+
+function focusAndScroll(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  const heading = el.querySelector("h2, h3") || el;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+}
+
+function renderTitle() {
+  game = null; player = null;
+  updateMeters();
+  app.innerHTML = `
+    <section class="title-screen">
+      <h1>THE PAYCHEQUE GAME</h1>
+      <p class="tagline">Same paycheque. Different choices.</p>
+      <hr class="rule">
+      <div class="panel">
+        <h2>Your year starts here</h2>
+        <ul>
+          <li>You take home <strong>$3,200</strong> a month.</li>
+          <li>Bills take <strong>$2,350</strong> of it automatically.</li>
+          <li>You have <strong>$300</strong> in savings.</li>
+          <li>You owe <strong>$1,800</strong> on a credit card at 19.99% APR.
+            <span class="note">(APR — the yearly cost of borrowing, charged a slice at a time.)</span></li>
+        </ul>
+        <p>Twelve paycheques. Each month: payday, one thing life throws at you, and a look at where you stand.</p>
+        <p class="note">About four minutes. No timer, and no way to lose — a hard year is just a lesson.</p>
+        <button class="btn primary" id="start-btn">Start my year →</button>
+      </div>
+    </section>`;
+  document.getElementById("start-btn").onclick = newGame;
+  window.scrollTo(0, 0);
+}
+
+function ledgerHtml(ledger, left) {
+  const rows = ledger.map(r => `
+    <tr><td>${escapeHtml(r.label)}${r.sub ? `<span class="label-sub">${escapeHtml(r.sub)}</span>` : ""}</td>
+        <td>${r.amount < 0 ? signedMoney(r.amount) : signedMoney(r.amount)}</td></tr>`).join("");
+  return `<table class="ledger">${rows}
+    <tr class="total"><td>Left to direct</td><td>${money(left)}</td></tr></table>`;
+}
+
+function renderMonth() {
+  updateMeters();
+  const c = game.current;
+  const m = game.month;
+  let html = "";
+
+  // ---- Beat 1: Payday ----
+  html += `<section class="panel" id="beat-pay">
+    <div class="event-label">Beat 1 of 3</div>
+    <h2>Payday — ${MONTH_NAMES[m - 1]}</h2>
+    ${c.mine.notices.map(n => `<p class="notice">${escapeHtml(n)}</p>`).join("")}
+    ${ledgerHtml(c.mine.ledger, c.mine.left)}`;
+
+  html += `<div id="q-savings"><h3>First move: how much goes to savings before anything else can touch it?</h3>`;
+  if (player.autoSave) html += `<p class="note">Your automatic $${player.autoSave} from the raise goes in on top of this.</p>`;
+  if (c.savingsFirst === null) {
+    html += `<div class="btn-row four">` + SAVINGS_FIRST_OPTIONS.map(a =>
+      `<button class="btn" data-save="${a}" ${a + player.autoSave > c.mine.left ? "disabled" : ""}>${money(a)}</button>`).join("") + `</div>`;
+  } else {
+    html += `<p class="done">${c.savingsTotal > 0 ? `${money(c.savingsTotal)} went to savings first.` : "Nothing went to savings this month."}</p>`;
+  }
+  html += `</div>`;
+
+  if (c.savingsFirst !== null) {
+    html += `<div id="q-card"><h3>Anything extra toward the card?</h3>
+      <p class="note">The minimum is already paid. Extra comes straight off what you owe (${money(player.card)} now).</p>`;
+    if (c.cardExtra === null) {
+      html += `<div class="btn-row four">` + CARD_EXTRA_OPTIONS.map(a =>
+        `<button class="btn" data-card="${a}" ${a > c.afterSavings || (a > 0 && player.card <= 0) ? "disabled" : ""}>${a === 0 ? "No extra" : money(a)}</button>`).join("") + `</div>`;
+    } else {
+      html += `<p class="done">${c.cardExtra > 0 ? payCardLine(c.cardExtraResult) : "Just the minimum this month."}</p>
+        <p>The rest — <strong>${money(c.everyday)}</strong> — goes to everyday life: eating out, gifts, the little things.</p>`;
+    }
+    html += `</div>`;
+  }
+  html += `</section>`;
+
+  // ---- Beat 2: The event ----
+  if (c.event) {
+    const ev = c.event;
+    html += `<section class="panel event-card" id="beat-event">
+      <div class="event-label">Beat 2 of 3 · This month</div>
+      <h2>${escapeHtml(ev.title)}</h2>
+      <p>${escapeHtml(ev.text)}</p>`;
+    if (!c.close) {
+      if (ev.auto) {
+        html += `<button class="btn primary" data-choice="0">Continue →</button>`;
+      } else {
+        html += ev.choices.map((ch, i) => {
+          const dis = ch.disabled && ch.disabled(player);
+          const detail = ch.detail ? ch.detail(player) : "";
+          return `<button class="btn" data-choice="${i}" ${dis ? "disabled" : ""}>${escapeHtml(labelOf(ch, player))}${detail ? `<span class="sub">${escapeHtml(detail)}${dis ? " — nothing saved to use" : ""}</span>` : ""}</button>`;
+        }).join("");
+      }
+    } else {
+      if (c.choiceLabel) html += `<p class="done">You chose: ${escapeHtml(c.choiceLabel)}</p>`;
+      html += `<ul class="result-lines">${c.eventLines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
+    }
+    html += `</section>`;
+  }
+
+  // ---- Beat 3: End of month ----
+  if (c.close) {
+    const { interest, peace } = c.close;
+    const lines = [];
+    if (interest.cardInterest > 0) {
+      let l = `<li class="interest">The card cost you ${money(interest.cardInterest)} in interest this month.</li>`;
+      if (!game.aprExplained) {
+        l += `<li>APR — the yearly cost of borrowing, charged a slice at a time. 19.99% a year is about 1.67% a month on what you still owe.</li>`;
+        game.aprExplained = true;
+      }
+      lines.push(l);
+    } else {
+      lines.push(`<li>The card is clear. No interest this month.</li>`);
+    }
+    if (interest.savingsInterest > 0) lines.push(`<li>Your savings earned ${smallMoney(interest.savingsInterest)}.</li>`);
+    peace.lines.forEach(l => lines.push(`<li>${escapeHtml(l)}</li>`));
+    const peaceTotal = c.eventPeace + peace.change;
+    const nwStart = player.monthStart.savings - player.monthStart.card;
+    const nwNow = netWorth(player);
+
+    html += `<section class="panel" id="beat-result">
+      <div class="event-label">Beat 3 of 3</div>
+      <h2>End of ${MONTH_NAMES[m - 1]}</h2>
+      <ul class="result-lines">${lines.join("")}</ul>
+      <div class="standings">
+        <div><span>Savings</span><strong>${money(player.savings)}</strong></div>
+        <div><span>Card balance</span><strong>${money(player.card)}</strong></div>
+        <div><span>Net worth</span><strong>${money(nwNow)}</strong><span>${signedMoney(nwNow - nwStart)} this month</span></div>
+        <div><span>Peace of mind</span><strong>${player.peace}</strong><span>${peaceTotal >= 0 ? "+" : "−"}${Math.abs(peaceTotal)} this month</span></div>
+      </div>
+      ${m < 12
+        ? `<button class="btn primary" id="next-btn">Next month →</button>`
+        : `<button class="btn primary" id="next-btn">See your year →</button>`}
+    </section>`;
+  }
+
+  app.innerHTML = html;
+
+  // Wire up the buttons
+  app.querySelectorAll("[data-save]").forEach(b => b.onclick = () => chooseSavings(Number(b.dataset.save)));
+  app.querySelectorAll("[data-card]").forEach(b => b.onclick = () => chooseCardExtra(Number(b.dataset.card)));
+  app.querySelectorAll("[data-choice]").forEach(b => b.onclick = () => resolveEvent(Number(b.dataset.choice)));
+  const next = document.getElementById("next-btn");
+  if (next) next.onclick = () => {
+    if (game.month < 12) { startMonth(); window.scrollTo(0, 0); focusAndScroll("beat-pay"); }
+    else finishYear();
+  };
+}
+
+function renderEnd() {
+  const me = player, them = neighbour;
+  const gap = netWorth(me) - netWorth(them);
+  let gapLine;
+  if (Math.abs(gap) < 5) gapLine = "You finished almost exactly where the neighbour did — because you made the same moves.";
+  else if (gap > 0) gapLine = `Your choices left you ${money(gap)} ahead of the neighbour.`;
+  else gapLine = `The neighbour finished ${money(-gap)} ahead this time. Every year is a fresh paycheque — play again and try a different order.`;
+
+  const costs = [`Card interest: <strong>${money(me.interestPaid)}</strong>`];
+  if (me.ghostPaid > 0) costs.push(`Subscriptions running in the background: <strong>${money(me.ghostPaid)}</strong>`);
+
+  const lessons = pickLessons(me);
+  const share = `I finished The Paycheque Game with a net worth of ${money(netWorth(me))} and peace of mind ${me.peace}. Same paycheque. Different choices.`;
+
+  const formReady = GUIDE_FORM_URL.trim() !== "";
+  const books = BOOK_LINKS.map(b => {
+    const cover = b.cover ? `<img src="${escapeHtml(b.cover)}" alt="Cover of ${escapeHtml(b.title)}">` : escapeHtml(b.title);
+    const isAmazon = /amazon\.|amzn\.|link\.amazon/i.test(b.url);
+    const link = b.url
+      ? `<a class="book-link" href="${escapeHtml(b.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(b.title)}</a>
+         ${isAmazon ? `<p class="disclosure">As an Amazon Associate I earn from qualifying purchases.</p>` : ""}`
+      : `<p class="note">${escapeHtml(b.title)} — link coming soon</p>`;
+    return `<div class="book"><div class="cover">${cover}</div>${link}</div>`;
+  }).join("");
+
+  document.getElementById("meters").classList.add("hidden");
+  app.innerHTML = `
+    <section class="panel" id="end-top">
+      <div class="event-label">December is done</div>
+      <h2>Your year</h2>
+      <div class="standings">
+        <div><span>Net worth</span><strong>${money(netWorth(me))}</strong><span>started at ${money(START.savings - START.card)}</span></div>
+        <div><span>Peace of mind</span><strong>${me.peace} / 100</strong><span>started at ${START.peace}</span></div>
+      </div>
+      <h3>What it cost</h3>
+      <ul>${costs.map(c => `<li>${c}</li>`).join("")}</ul>
+    </section>
+
+    <p class="big-headline">Same paycheque. Different choices.</p>
+
+    <section class="panel">
+      <h2>You vs. the neighbour</h2>
+      <p class="note">All year, in the background, a neighbour lived your exact year: the same paycheque and the same ${game.shownEvents.length} events. The neighbour always spent whatever was left and never paid more than the card minimum.</p>
+      <table class="compare">
+        <thead><tr><th></th><th>You</th><th>Neighbour</th></tr></thead>
+        <tbody>
+          <tr><td>Net worth</td><td><strong>${money(netWorth(me))}</strong></td><td><strong>${money(netWorth(them))}</strong></td></tr>
+          <tr><td>Savings</td><td>${money(me.savings)}</td><td>${money(them.savings)}</td></tr>
+          <tr><td>Card balance</td><td>${money(me.card)}</td><td>${money(them.card)}</td></tr>
+          <tr><td>Interest paid</td><td>${money(me.interestPaid)}</td><td>${money(them.interestPaid)}</td></tr>
+          <tr><td>Peace of mind</td><td>${me.peace}</td><td>${them.peace}</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px"><strong>${gapLine}</strong></p>
+    </section>
+
+    <section class="panel">
+      <h2>Your three lessons</h2>
+      <ol class="lessons">${lessons.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ol>
+    </section>
+
+    <section class="panel" id="guide">
+      <h2>The free guide</h2>
+      <p><strong>Seven Beliefs Keeping You Broke</strong> — the ideas behind this game, in plain words.</p>
+      ${formReady
+        ? `<a class="btn primary" style="text-decoration:none" href="${escapeHtml(GUIDE_FORM_URL)}" target="_blank" rel="noopener">Send me the guide →</a>
+           <p class="note">Opens a short sign-up page in a new tab. Pop in your email there and the guide comes straight to your inbox.</p>`
+        : `<p class="placeholder-flag"><strong>PLACEHOLDER:</strong> the guide sign-up is not connected yet. Paste the Systeme.io page address into <code>GUIDE_FORM_URL</code> at the top of the code.</p>`}
+    </section>
+
+    <section class="panel">
+      <h2>The books behind the game</h2>
+      <div class="books">${books}</div>
+    </section>
+
+    <section class="panel">
+      <h2>Share your year</h2>
+      <p class="note">This copies a plain line of text you can paste anywhere:</p>
+      <p><em>${escapeHtml(share)}</em></p>
+      <button class="btn primary" id="share-btn">Copy my result</button>
+      <p class="status" id="share-status" role="status"></p>
+      <button class="btn" id="again-btn" style="text-align:center">Play again — new events, new order</button>
+    </section>`;
+
+  document.getElementById("share-btn").onclick = () => copyText(share);
+  document.getElementById("again-btn").onclick = () => { newGame(); window.scrollTo(0, 0); };
+  window.scrollTo(0, 0);
+  focusAndScroll("end-top");
+}
+
+// Copy the result to the clipboard (with an old-fashioned fallback for older phones).
+function copyText(text) {
+  const status = document.getElementById("share-status");
+  const done = () => status.textContent = "Copied! Paste it wherever you like.";
+  const fallback = () => {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); done(); } catch (e) { status.textContent = "Couldn't copy automatically — press and hold the line above to copy it."; }
+    document.body.removeChild(t);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+// For testing only: lets an automated check look at the numbers. Changes nothing.
+window.paychequeGame = { get game() { return game; }, get player() { return player; }, get neighbour() { return neighbour; } };
+
+renderTitle();
+</script>
+</body>
+</html>
